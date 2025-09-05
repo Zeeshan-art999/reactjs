@@ -1,119 +1,70 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Head from "./Components/head/Head";
 
-export default function App(){
-  const [userId,setUserId] = useState('')
-  const [userName,setUserName] = useState('')
-  const [email,setEmail] = useState('')
-  const [phone,setPhone] = useState('')
-  const [contacts,setContact] = useState([
-    {
-      id: 1,
-      name : 'Hamza',
-      email : 'hami@gmail.com',
-      phone : '555-555-555',
-    }, {
-      id: 2,
-      name : 'Asad',
-      email : 'asad@gmail.com',
-      phone : '333-333-333',
-    }, {
-      id: 3,
-      name : 'Ali',
-      email : 'ALI@gmail.com',
-      phone : '444-444-444',
-    }
-  ])
-
-  const onClickHandler=()=>{
-  let newContact= {
-    id:4,
-    name : 'Ahmad',
-    email : 'ahmad@getAllByTestId.com',
-    phone : '222-222-222'
+export default function App() {
+  const[data,setData] = useState([])
+  const [loading,setLoading] = useState(false)
+  const [count, setCount] = useState(0)
+  const [show, setShow] = useState(false)
+  const handleClick = () => {
+    console.log('Component mounted')
   }
-  setContact([...contacts,newContact])
-  } 
 
-  return(
+  // useEffect(()=>{
+  //     console.log('Component mounted')
+  //   }
+  // ,[])
+
+  // useEffect(()=>{
+  //   return()=>{  
+  //   console.log('Component unmounted')
+  //   }
+  // },[])
+
+  //      console.log('Component renderad')
+
+  // useEffect(() => {
+  //   console.log('Count change')
+  // }, [count,show])
+
+const fetchData = async()=>{
+  setLoading(true)
+  const response = await fetch('https://fakestoreapi.com/products')
+  const data = await response.json()
+ console.log(data)
+ setData(data.slice(0,5))
+  setLoading(false)
+}
+
+ useEffect(()=>{
+      fetchData()
+    }
+  ,[])
+
+  useEffect(()=>{
+    if(count % 5== 0){
+      console.log('Count is divided by 5')
+      fetchData()
+    }
+  },[count])
+  return (
     <div>
-      <h1>Create Contact</h1>
-    
-      <label>id</label>
-      <input type="text" onChange={(e)=>setUserId(e.target.value)}/>
+      <button onClick={fetchData}>Get Data</button>
       <br/>
-      <label>Name</label>
-      <input type="text" onChange={(e)=>setUserName(e.target.value)}/>
-      <br/>
-      <label>Email</label>
-      <input type="text" onChange={(e)=>setEmail(e.target.value)}/>
-      <br/>    
-      <label>Phone</label>
-      <input type="text" onChange={(e)=>setPhone(e.target.value)}/>
-      <br/>
-      <button onClick={onClickHandler}>Add Contact</button>
-      <h1>Contact List</h1>
-      <table border="1" width="100">
-        <thead>
-          <tr>
-            <th>id</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-          </tr>
-        </thead>
-        <tbody>
-          {contacts.map((item)=>{
-          return<tr>
-            <td>{item.id}</td>
-            <td>{item.name}</td>
-            <td>{item.email}</td>
-            <td>{item.phone}</td>
-          </tr>})}
-        </tbody>
-      </table>
+      {
+      loading ? <h1>Loading...</h1>:data.length=== 0 ? <h1>No Data Found</h1>:
+      data.map((item)=>{
+    return(
+      <div key={item.id}>
+           <h1>{item.title}</h1>
+           <p>{item.category}</p>
+      </div>
+    )
+      }
+      )}
+      {show && <Head />}
+      <button onClick={() => setShow(!show)}>Toggle Header</button>
+      <button onClick={() => setCount(count + 1)}>Click Me{count}</button>
     </div>
   )
 }
-
-// import React, { useState } from "react";
-// export default function App() {
-//   const [count, setCount] = useState(0)
-//   const increment = () => {
-//     setCount(count + 1)
-//   }
-//   const decrement = () => {
-//     if (count == 0){
-//       return
-//     }
-//     setCount(count - 1)
-//   }
-  
-//     const reset = ()=>{
-//       setCount(0)
-//     }
-//   return (
-//     <div>
-//       <button onClick={decrement}>-</button><span>{count}</span><button onClick={increment}>+</button> <button onClick={reset}>Reset</button>
-//     </div>
-//   )
-// }
-
-
-//   var [userName,setUserName] = useState("")
-//   const clickHandler = (num)=>{
-//     alert(num)
-//   }
-//   const onChangeHandler = (e)=>{
-//     userName = e.target.value
-//     setUserName(e.target.value)
-//     console .log(e.target.value)
-//   }
-//   return(
-//     <div>
-//       <h1>User Name : {userName}</h1>
-
-//       <input type="text" placeholder="Enter your name" onChange={(e)=>onChangeHandler(e)} />
-//       <button onClick={()=>clickHandler(10)}>Click Me</button>
-//     </div>
-//   )
-// }
